@@ -13,7 +13,7 @@
   <a href="https://www.npmjs.com/package/@nylon-dev/mcp"><img src="https://img.shields.io/npm/v/@nylon-dev/mcp?style=flat-square&color=111114&label=npm" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/@nylon-dev/mcp"><img src="https://img.shields.io/npm/dm/@nylon-dev/mcp?style=flat-square&color=111114" alt="npm downloads" /></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20stdio-111114?style=flat-square" alt="MCP" /></a>
-  <a href="#-tools"><img src="https://img.shields.io/badge/tools-20-111114?style=flat-square" alt="20 tools" /></a>
+  <a href="#-tools"><img src="https://img.shields.io/badge/tools-19-111114?style=flat-square" alt="19 tools" /></a>
   <a href="#licence"><img src="https://img.shields.io/badge/licence-MIT-111114?style=flat-square" alt="MIT" /></a>
 </p>
 
@@ -58,7 +58,7 @@ Then ask your agent:
   <tr>
     <td width="33%" valign="top">
       <h3>Publish everywhere at once</h3>
-      One call addresses every connected profile. Nylon knows each network's limits, threads a long caption on X and Bluesky, compresses media that is too big, and returns a result per network with the post link or the reason it failed.
+      One call addresses every connected profile. Nylon knows each network's limits, threads a long caption on X and Bluesky, and returns a result per network with the post link or the reason it failed.
     </td>
     <td width="33%" valign="top">
       <h3>Check before it posts</h3>
@@ -203,7 +203,6 @@ The same repository, [Ocoya/nylon-agent](https://github.com/Ocoya/nylon-agent), 
 | `update_post` | Edits a scheduled post, or sends it now with `publish_now`. | `PATCH /v1/posts/{id}` |
 | `cancel_post` | Stops a scheduled post. | `DELETE /v1/posts/{id}` |
 | `retry_post` | Republishes only the networks that failed. | `POST /v1/posts/{id}/retry` |
-| `upload_media` | Copies a file to Nylon's storage, for signed links or later sends. | `POST /v1/media` |
 | `list_conversations` | Inbox threads, most recent first; `unread` for what needs an answer. | `GET /v1/inbox/conversations` |
 | `get_conversation` | One thread. | `GET /v1/inbox/conversations/{id}` |
 | `list_messages` | A thread's messages. | `GET /v1/inbox/conversations/{id}/messages` |
@@ -211,6 +210,8 @@ The same repository, [Ocoya/nylon-agent](https://github.com/Ocoya/nylon-agent), 
 | `mark_read` | Clears a thread's unread count. | `POST /v1/inbox/conversations/{id}/read` |
 | `list_connections` | Which networks can be connected now. | `GET /v1/connections` |
 | `create_connection` | A link a person opens to connect an account. | `POST /v1/connections` |
+
+Media in posts are public URLs that Nylon fetches. `upload_media` (`POST /v1/media`, copies a file into Nylon's storage) is off by default because it needs media hosting on your Nylon account; turn it on with `NYLON_ENABLE_MEDIA_UPLOAD=1`.
 
 Left out on purpose: webhook management, and importing connections with raw access tokens, so a token never passes through a model.
 
@@ -236,6 +237,7 @@ Nothing published can be unpublished, and a reply cannot be unsent. `cancel_post
 |---|---|---|
 | `NYLON_API_KEY` | `--api-key` | required |
 | `NYLON_API_URL` | `--api-url` | `https://api.nylon.dev` |
+| `NYLON_ENABLE_MEDIA_UPLOAD` | `--enable-media-upload` | off (`upload_media` hidden) |
 
 `--list-tools` prints the tool names, `--version` the version. Logs go to stderr. Needs Node.js 18 or newer.
 

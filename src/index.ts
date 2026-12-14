@@ -13,7 +13,7 @@
 import { createInterface } from 'node:readline'
 import { API_KEYS_URL, DEFAULT_API_URL, VERSION, createConfig } from './api.js'
 import { handleLine } from './server.js'
-import { TOOLS } from './tools.js'
+import { availableTools } from './tools.js'
 
 const HELP = `Nylon MCP server (stdio) ${VERSION}
 
@@ -24,6 +24,9 @@ Options:
   --api-key <key>   Nylon API key (or set NYLON_API_KEY)
   --api-url <url>   API base URL (or set NYLON_API_URL). Default ${DEFAULT_API_URL}
   --list-tools      Print the tool names and exit
+  --enable-media-upload
+                    Offer upload_media (or set NYLON_ENABLE_MEDIA_UPLOAD=1). Needs media
+                    hosting on your Nylon account
   --version         Print the version
   --help            Print this help
 
@@ -52,15 +55,16 @@ if (args.includes('--version') || args.includes('-v')) {
   process.exit(0)
 }
 
-if (args.includes('--list-tools')) {
-  process.stdout.write(`${TOOLS.map((tool) => tool.name).join('\n')}\n`)
-  process.exit(0)
-}
-
 const config = createConfig({
   apiKey: argValue('--api-key') ?? process.env.NYLON_API_KEY,
   apiUrl: argValue('--api-url') ?? process.env.NYLON_API_URL,
+  enableMediaUpload: args.includes('--enable-media-upload') ? 'true' : process.env.NYLON_ENABLE_MEDIA_UPLOAD,
 })
+
+if (args.includes('--list-tools')) {
+  process.stdout.write(`${availableTools(config).map((tool) => tool.name).join('\n')}\n`)
+  process.exit(0)
+}
 
 if (!config.apiKey) {
   log(`NYLON_API_KEY is not set. Tools are listed, but every call answers unauthorized. Create a key at ${API_KEYS_URL}`)

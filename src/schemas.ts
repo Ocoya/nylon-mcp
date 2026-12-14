@@ -85,10 +85,9 @@ const postFields = {
   text: z.string().max(20_000)
     .describe('The caption. Per-network limits are enforced; see list_networks.'),
   media: z.array(mediaSchema).max(35)
-    .describe('Images or videos, as public URLs or objects with url, alt, thumbnail_url and mime_type. '
-      + 'A data: URI works too and is stored by Nylon, which is how to publish an image you have as bytes '
-      + 'rather than as a link. Order is preserved, and each file is probed for type and size before '
-      + 'publishing. Anything over a network\'s byte limit is compressed automatically.'),
+    .describe('Images or videos, each a public URL that Nylon can fetch, or an object with url, alt, '
+      + 'thumbnail_url and mime_type. Order is preserved, and each file is probed for type and size before '
+      + 'publishing.'),
   link: linkSchema.nullish()
     .describe('A URL to attach, as a string or an object overriding the preview title, description and image.'),
   post_type: postTypeSchema

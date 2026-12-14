@@ -24,6 +24,8 @@ export type ApiConfig = {
   publishTimeout: number
   userAgent: string
   fetch: typeof globalThis.fetch
+  /** Offer `upload_media`. Off by default: it needs media hosting on the Nylon account. */
+  enableMediaUpload: boolean
 }
 
 export type ApiRequest = {
@@ -41,13 +43,16 @@ export type ApiResponse = {
   body: unknown
 }
 
-export const createConfig = (options: { apiKey?: string; apiUrl?: string } = {}): ApiConfig => ({
+const truthy = (value: string | undefined) => /^(1|true|yes|on)$/i.test(value?.trim() ?? '')
+
+export const createConfig = (options: { apiKey?: string; apiUrl?: string; enableMediaUpload?: string } = {}): ApiConfig => ({
   apiKey: options.apiKey?.trim() || undefined,
   baseUrl: normalizeBaseUrl(options.apiUrl?.trim() || DEFAULT_API_URL),
   timeout: 60_000,
   publishTimeout: 300_000,
   userAgent: `nylon-mcp/${VERSION}`,
   fetch: globalThis.fetch.bind(globalThis),
+  enableMediaUpload: truthy(options.enableMediaUpload),
 })
 
 const missingKey = (): ApiResponse => ({

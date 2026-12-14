@@ -211,8 +211,7 @@ export const TOOLS: Tool[] = [
     description: 'Copy a file into Nylon\'s own storage and get back a URL to use in create_post. Use this when '
       + 'the image you have is behind a signed or expiring link, or when a post is scheduled for later: a '
       + 'scheduled post is fetched at its send time, not now. An image you already host publicly needs no upload: '
-      + 'pass its URL to create_post directly. To publish an image you hold as bytes, put a data: URI straight '
-      + 'in create_post\'s media instead.',
+      + 'pass its URL to create_post directly. Needs media hosting on the Nylon account.',
     input: z.object({
       url: z.string().min(1).describe('A publicly reachable URL for Nylon to copy.'),
     }),
@@ -321,9 +320,21 @@ export const TOOLS: Tool[] = [
    */
 ]
 
-const byName = new Map(TOOLS.map((tool) => [tool.name, tool]))
+/**
+ * `upload_media` copies a file into Nylon's storage, which is off unless media
+ * hosting is enabled for the account. It is offered only when
+ * NYLON_ENABLE_MEDIA_UPLOAD is set, so an agent is never shown a tool that can
+ * only answer `unsupported`.
+ */
+export const OPT_IN_TOOLS = new Set(['upload_media'])
 
-export const findTool = (name: unknown) => (typeof name === 'string' ? byName.get(name) : undefined)
+export const availableTools = (options: { enableMediaUpload?: boolean } = {}) => (
+  options.enableMediaUpload ? TOOLS : TOOLS.filter((tool) => !OPT_IN_TOOLS.has(tool.name))
+)
+
+export const findTool = (name: unknown, options: { enableMediaUpload?: boolean } = {}) => (
+  typeof name === 'string' ? availableTools(options).find((tool) => tool.name === name) : undefined
+)
 
 /**
  * `tools/list`, as the protocol wants it.
@@ -331,7 +342,7 @@ export const findTool = (name: unknown) => (typeof name === 'string' ? byName.ge
  * No `outputSchema` is advertised: results are the API's responses, which grow
  * fields, and a client given a schema may reject a result with a new one.
  */
-export const listTools = () => TOOLS.map((tool) => {
+export const listTools = (options: { enableMediaUpload?: boolean } = {}) => availableTools(options).map((tool) => {
   const { $schema: _schema, ...inputSchema } = z.toJSONSchema(tool.input, {
     io: 'input',
     target: 'draft-7',

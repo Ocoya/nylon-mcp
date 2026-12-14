@@ -52,7 +52,8 @@ test('initialize and tools/list work without an API key', async () => {
   const names = list.result.tools.map((tool) => tool.name)
   assert.ok(names.includes('create_post'))
   assert.ok(names.includes('list_profiles'))
-  assert.equal(names.length, 20)
+  assert.equal(names.length, 19)
+  assert.ok(!names.includes('upload_media'), 'upload_media is opt-in')
   const create = list.result.tools.find((tool) => tool.name === 'create_post')
   assert.deepEqual(create.inputSchema.required, ['profile_ids'])
 })
@@ -158,4 +159,16 @@ test('an unreachable API is a clear connection_error result', async () => {
   ], { NYLON_API_KEY: 'nylon_live_test', NYLON_API_URL: 'http://127.0.0.1:9' })
   assert.equal(call.result.isError, true)
   assert.equal(call.result.structuredContent.error.code, 'connection_error')
+})
+
+test('upload_media is offered only with NYLON_ENABLE_MEDIA_UPLOAD', async () => {
+  const [hidden] = await session([
+    { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'upload_media', arguments: { url: 'https://example.com/a.jpg' } } },
+  ], { NYLON_API_KEY: 'nylon_live_test' })
+  assert.equal(hidden.error.code, -32601)
+
+  const [list] = await session([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }], { NYLON_ENABLE_MEDIA_UPLOAD: '1' })
+  const names = list.result.tools.map((tool) => tool.name)
+  assert.equal(names.length, 20)
+  assert.ok(names.includes('upload_media'))
 })

@@ -46,10 +46,10 @@ export const handleMessage = async (config: ApiConfig, rpc: JsonRpcRequest) => {
         return rpcResult(id, {})
 
       case 'tools/list':
-        return rpcResult(id, { tools: listTools() })
+        return rpcResult(id, { tools: listTools(config) })
 
       case 'tools/call': {
-        const tool = findTool(rpc.params?.name)
+        const tool = findTool(rpc.params?.name, config)
         if (!tool) return rpcError(id, RPC.methodNotFound, `Unknown tool: ${String(rpc.params?.name)}`)
 
         /**
